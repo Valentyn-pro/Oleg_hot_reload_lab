@@ -1,17 +1,82 @@
-# hot_reload_lab
+# Практична робота 3. Hello World в Flutter
 
-A new Flutter project.
+**Варіант 4: Дослідження Hot Reload**
+Дисципліна: Програмування для мобільних платформ
+Виконав: _Прізвище Ім'я, група_
 
-## Getting Started
+## Що зроблено
 
-This project is a starting point for a Flutter application.
+Застосунок з одного екрана з лічильником і полем введення. Стан екрана не порожній: лічильник має значення, а поле введення містить текст. Це дозволяє перевірити, чи зберігається стан після Hot Reload.
 
-A few resources to get you started if this is your first Flutter project:
+Структура коду в `lib/`:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| Файл | Призначення |
+|---|---|
+| `main.dart` | точка входу, `main()` і `runApp()` |
+| `app.dart` | `HotReloadApp`: `MaterialApp`, тема |
+| `home_page.dart` | `HomePage` (`StatefulWidget`): лічильник, поле введення, кнопки |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+`TextEditingController` створюється в `initState()` і звільняється в `dispose()`.
+
+## Як запустити
+
+1. Встановити Flutter SDK і Android Studio (Android SDK, емулятор).
+2. Перевірити середовище: `flutter doctor`.
+3. Запустити емулятор Android.
+4. У каталозі проєкту виконати:
+   ```
+   flutter pub get
+   flutter run
+   ```
+5. Під час роботи застосунку: `r` – Hot Reload, `R` – Hot Restart, `q` – вихід.
+
+Перевірка коду: `flutter analyze` (результат: `No issues found!`), тести: `flutter test`.
+
+## Дослідження Hot Reload
+
+Методика: перед кожним експериментом лічильник збільшувався до **5**, а в поле введення дописувався текст. Після зміни коду виконувався Hot Reload (`r` або збереження файлу у VS Code) і перевірялося, чи з'явилась зміна на екрані та чи збереглися значення лічильника і поля.
+
+Пристрій: _емулятор / телефон / Chrome – вказати_
+
+| № | Експеримент | Що змінено в коді | Hot Reload підхопив зміну? | Стан збережено? | Що знадобилось далі |
+|---|---|---|---|---|---|
+| 1 | Зміна тексту | `'Лічильник:'` → `'Натиснуто разів:'` у `home_page.dart` | | | |
+| 2 | Зміна кольору | `Colors.indigo` → `Colors.green` у `app.dart` | | | |
+| 3 | Додавання віджета | новий `Text(...)` під полем введення в `home_page.dart` | | | |
+| 4 | Зміна початкового значення поля `State` | `int _counter = 0;` → `int _counter = 10;` | | | |
+| 5 | Зміна `main()` | у `main()` додати `debugPrint('start');` перед `runApp` | | | |
+| 6 | Додавання поля класу | нове поле в `_HomePageState`, наприклад `final int _step = 2;`, і `_counter += _step` | | | |
+
+### Пояснення результатів
+
+_Пояснити механізмом з лекції, чому кожен випадок підхопився або ні. Опорні тези для перевірки:_
+
+- Hot Reload вставляє оновлений код у запущену Dart VM і повторно викликає `build()` для дерева віджетів. Об'єкти `State` при цьому не створюються заново, тому стан (лічильник, текст у полі) зберігається.
+- Зміни, які видно лише в `build()` (текст, колір, нові віджети), з'являються одразу.
+- Код, що вже виконався раніше, повторно не запускається: `main()`, `initState()`, ініціалізатори полів уже створених об'єктів. Тому такі зміни видно лише після Hot Restart, який перезапускає застосунок і скидає стан.
+
+## Скриншоти
+
+У каталозі `docs/`:
+
+- `flutter_doctor.png` – результат `flutter doctor`
+- `emulator.png` – застосунок на емуляторі
+- `device.png` – застосунок на реальному пристрої (якщо доступно)
+
+## Труднощі та їх розв'язання
+
+| Проблема | Розв'язання |
+|---|---|
+| VS Code не міг завантажити Flutter SDK: «Git was not found» | Git додано в змінну `PATH` |
+| `flutter doctor`: `dart` у PATH вказує на окремий Dart SDK, не з Flutter | видалено окремий Dart SDK (`winget uninstall Google.DartSDK`) зі звичайного, не адміністраторського, терміналу |
+| `Android sdkmanager not found` | в Android Studio → SDK Manager → SDK Tools встановлено «Android SDK Command-line Tools» |
+| `flutter run` не бачив запущений емулятор | _описати, що допомогло_ |
+| Емулятор працював повільно («System UI isn't responding») | _описати, що допомогло_ |
+
+## Декларація використання ШІ
+
+- **Інструмент:** Claude (Anthropic).
+- **Мета використання:** допомога з налаштуванням середовища (Flutter SDK, Android SDK, емулятор, Git), розв'язання помилок `flutter doctor`, генерація початкового коду застосунку і структури цього README.
+- **Запити (промпти):** _навести свої запити, наприклад: «Поміркуй, як виконати завдання і що потрібно інсталювати», «встанови flutter sdk», «зроби код варіанта 4»._
+- **Що з згенерованого увійшло до роботи:** код у `lib/main.dart`, `lib/app.dart`, `lib/home_page.dart`, тест `test/widget_test.dart`, структура README.
+- **Власне доопрацювання:** _описати: що перевірено й змінено самостійно, наприклад: проведено всі шість експериментів і заповнено таблицю за власними спостереженнями, написано пояснення, перевірено `flutter analyze` і `flutter test`, зроблено скриншоти._
